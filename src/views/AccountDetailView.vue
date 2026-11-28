@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   AlertCircle,
@@ -169,8 +169,13 @@ async function loadMovements(): Promise<boolean> {
   if (expensesRes === null || incomesRes === null || transfersRes === null || debtLinkedRes === null) {
     return false
   }
-  recentExpenses.value = expensesRes
-  recentIncomes.value = incomesRes
+  // Conserva las filas optimistas todavía en vuelo (`_pending`): si la recarga
+  // llega antes de que el INSERT termine, el servidor aún no las devuelve y
+  // desaparecerían de la lista hasta recargar la página.
+  const pendingExpenses = recentExpenses.value.filter(e => e._pending && !expensesRes.some(x => x.id === e.id))
+  const pendingIncomes = recentIncomes.value.filter(i => i._pending && !incomesRes.some(x => x.id === i.id))
+  recentExpenses.value = [...pendingExpenses, ...expensesRes]
+  recentIncomes.value = [...pendingIncomes, ...incomesRes]
   recentTransfers.value = transfersRes
   recentDebtLinked.value = debtLinkedRes
 
@@ -386,6 +391,18 @@ function refreshAfterMutation() {
   void loadMovements()
   void loadBalanceEvolution()
 }
+// Targets de sincronización: el store reemplaza la fila optimista por la real
+// (o la quita si falla) directamente en estas listas.
+const expenseSyncTargets = [recentExpenses]
+const incomeSyncTargets = [recentIncomes]
+// Cuando termina de guardarse el último movimiento en vuelo, se recarga una vez
+// más para que el gráfico y las listas reflejen lo confirmado por el servidor.
+const hasPendingMovements = computed(() =>
+  recentExpenses.value.some(e => e._pending) || recentIncomes.value.some(i => i._pending),
+)
+watch(hasPendingMovements, (now, before) => {
+  if (before && !now) refreshAfterMutation()
+})
 function onTransactionSheetClose(open: boolean) {
   isTransactionSheetOpen.value = open
   if (!open) refreshAfterMutation()
@@ -759,6 +776,8 @@ const showChart = computed(() => balanceEvolutionPoints.value.length > 1)
       :open="isTransactionSheetOpen"
       :transaction="editingTransaction"
       :preset-account-id="accountId"
+      :expense-sync-targets="expenseSyncTargets"
+      :income-sync-targets="incomeSyncTargets"
       @update:open="onTransactionSheetClose"
     />
 
