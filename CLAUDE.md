@@ -49,6 +49,12 @@ siguen): `FLASHSCORE_FSIGN`, `VAPID_*`, `CRON_SECRET`.
   `TipApp/TipApp-prod-CREDENCIALES.md`. **El proyecto Supabase cloud
   `jgdenlrceubawwmknzcb` ya no es la fuente de verdad** (quedó bloqueado por
   cuota, ver abajo); se conserva sin tocar como respaldo hasta decidir borrarlo.
+  **Vigilante de Envoy** (2026-11-28): el 28-nov Envoy quedó respondiendo `503 no healthy
+  upstream` en `/auth/v1/*` (login roto, REST bien) tras un reinicio manual de la LXC, y no se
+  recuperó solo. En la LXC 132: `/usr/local/bin/envoy-watchdog.sh` + `/etc/cron.d/envoy-watchdog`
+  (cada minuto prueba `/auth/v1/health` por el gateway; si falla 2 veces con auth sano,
+  `docker restart supabase-envoy`; log en `/var/log/envoy-watchdog.log`). Si el login da
+  "Ocurrió un error" sin intentos en `docker logs supabase-auth`, mirar primero ese log.
 - **Vercel** (free tier): deploys automáticos por push a `main`.
 - **Tailwind CSS v4** (config CSS-first vía `@theme` en `src/assets/main.css`,
   sin `tailwind.config.js`) + **shadcn-vue** (Reka UI). Tokens en
