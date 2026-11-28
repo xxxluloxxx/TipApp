@@ -28,6 +28,7 @@ const newOpen = ref(false)
 const renaming = ref<CalcDraftSummary | null>(null)
 const renameOpen = ref(false)
 const toDelete = ref<CalcDraftSummary | null>(null)
+const deleteOpen = ref(false)
 
 async function loadAll() {
   loadError.value = false
@@ -62,9 +63,14 @@ async function rename(name: string) {
   renameOpen.value = false
 }
 
+function askDelete(draft: CalcDraftSummary) {
+  toDelete.value = draft
+  deleteOpen.value = true
+}
+
 async function confirmDelete() {
   const draft = toDelete.value
-  toDelete.value = null
+  deleteOpen.value = false
   if (draft?.draft_id) await store.deleteDraft(draft.draft_id)
 }
 </script>
@@ -128,7 +134,7 @@ async function confirmDelete() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem @select="openRename(draft)"><Pencil class="size-4" /> Renombrar</DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" @select="toDelete = draft"><Trash2 class="size-4" /> Eliminar</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" @select="askDelete(draft)"><Trash2 class="size-4" /> Eliminar</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </Card>
@@ -138,7 +144,7 @@ async function confirmDelete() {
     <CalcNameSheet v-model:open="newOpen" title="Nuevo cálculo" :initial-name="defaultName()" submit-label="Crear" @submit="createDraft" />
     <CalcNameSheet v-model:open="renameOpen" title="Renombrar" :initial-name="renaming?.name ?? ''" submit-label="Guardar" @submit="rename" />
 
-    <AlertDialog :open="!!toDelete" @update:open="(v: boolean) => { if (!v) toDelete = null }">
+    <AlertDialog v-model:open="deleteOpen">
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>¿Eliminar "{{ toDelete?.name }}"?</AlertDialogTitle>

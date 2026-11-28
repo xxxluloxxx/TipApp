@@ -28,6 +28,7 @@ const editingEntry = ref<CalcEntry | null>(null)
 const renameOpen = ref(false)
 const deleteOpen = ref(false)
 const entryToDelete = ref<CalcEntry | null>(null)
+const entryDeleteOpen = ref(false)
 
 const draftName = ref('Cálculo')
 
@@ -76,9 +77,14 @@ async function rename(name: string) {
   renameOpen.value = false
 }
 
+function askDeleteEntry(entry: CalcEntry) {
+  entryToDelete.value = entry
+  entryDeleteOpen.value = true
+}
+
 async function confirmDeleteEntry() {
   const entry = entryToDelete.value
-  entryToDelete.value = null
+  entryDeleteOpen.value = false
   if (entry) await store.deleteEntry(draftId.value, entry.id)
 }
 
@@ -165,7 +171,7 @@ const money = (n: number) => `${n < 0 ? '-' : ''}$${formatAmount(Math.abs(n))}`
                   {{ entry.kind === 'income' ? '' : '-' }}${{ formatAmount(Number(entry.amount)) }}
                 </p>
               </button>
-              <Button variant="ghost" size="icon" class="size-11 shrink-0" aria-label="Eliminar movimiento" @click="entryToDelete = entry">
+              <Button variant="ghost" size="icon" class="size-11 shrink-0" aria-label="Eliminar movimiento" @click="askDeleteEntry(entry)">
                 <Trash2 class="size-4" />
               </Button>
             </div>
@@ -181,7 +187,7 @@ const money = (n: number) => `${n < 0 ? '-' : ''}$${formatAmount(Math.abs(n))}`
     <CalcEntrySheet v-model:open="entryOpen" :entry="editingEntry" @submit="saveEntry" />
     <CalcNameSheet v-model:open="renameOpen" title="Renombrar" :initial-name="draftName" submit-label="Guardar" @submit="rename" />
 
-    <AlertDialog :open="!!entryToDelete" @update:open="(v: boolean) => { if (!v) entryToDelete = null }">
+    <AlertDialog v-model:open="entryDeleteOpen">
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>¿Eliminar este movimiento?</AlertDialogTitle>
