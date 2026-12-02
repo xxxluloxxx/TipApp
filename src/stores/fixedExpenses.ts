@@ -80,6 +80,8 @@ export interface PayInstancePayload {
   /** Monto confirmado en el Sheet (siempre prefilled, nunca `null` acá). */
   amount: number
   expenseDate: string
+  /** Hora `"HH:MM"` del pago; `null` = sin hora. */
+  expenseTime?: string | null
   description: string | null
 }
 
@@ -675,6 +677,7 @@ export const useFixedExpensesStore = defineStore('fixedExpenses', () => {
       p_account_id: payload.accountId,
       p_amount: payload.amount,
       p_expense_date: payload.expenseDate,
+      p_expense_time: payload.expenseTime || undefined,
       p_description: payload.description ?? undefined,
     })
 

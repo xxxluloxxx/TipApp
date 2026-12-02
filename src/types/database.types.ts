@@ -1541,6 +1541,7 @@ export type Database = {
           p_amount?: number
           p_description?: string
           p_expense_date?: string
+          p_expense_time?: string
           p_instance_id: string
         }
         Returns: string

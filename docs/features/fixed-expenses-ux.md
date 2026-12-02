@@ -658,6 +658,11 @@ se aclara.
 
 ### 5.1 Campos, todos prefilled desde la plantilla/instancia, todos editables
 
+> **Hora (2026-12-01)**: junto a Fecha hay un input **Hora** (`type="time"`) que
+> arranca en la hora actual (`nowTimeInputValue()`) y se puede cambiar o vaciar
+> (vacía = sin hora). Se envía como `p_expense_time` a `pay_fixed_expense_instance`
+> y queda en `expenses.expense_time`. Migración `20261201090000`.
+
 1. **Cuenta** (`Select`, **obligatorio** — la única exigencia explícita del
    encargo): mismo componente y mismo default que
    `TransactionFormSheet`/`accounts-income-ux.md` sección 8.1 — "la cuenta

@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { Info, Loader2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import { currentMonthLabel, isFutureDate, todayDateInputValue } from '@/lib/date'
+import { currentMonthLabel, isFutureDate, nowTimeInputValue, todayDateInputValue } from '@/lib/date'
 import { useAccountsStore } from '@/stores/accounts'
 import { useExpensesStore } from '@/stores/expenses'
 import { useIncomesStore } from '@/stores/incomes'
@@ -67,6 +67,8 @@ const form = reactive({
   accountId: '',
   amount: '',
   date: todayDateInputValue(),
+  /** Hora `"HH:MM"`: arranca en la hora actual y se puede cambiar. Vacía = sin hora. */
+  time: nowTimeInputValue(),
   notes: '',
 })
 
@@ -101,6 +103,7 @@ function resetForm() {
   form.accountId = defaultAccountId()
   form.amount = props.target ? String(props.target.amount) : ''
   form.date = todayDateInputValue()
+  form.time = nowTimeInputValue()
   form.notes = props.target?.notes ?? ''
 }
 
@@ -180,6 +183,7 @@ async function onSubmit() {
       accountId: form.accountId,
       amount: parseAmount(form.amount)!,
       expenseDate: form.date,
+      expenseTime: form.time || null,
       description: form.notes.trim() ? form.notes.trim() : null,
     })
 
@@ -271,22 +275,35 @@ async function onSubmit() {
           </p>
         </div>
 
-        <!-- 3. Fecha -->
-        <div class="flex flex-col gap-1.5">
-          <Label for="pay-fecha">Fecha</Label>
-          <input
-            id="pay-fecha"
-            ref="dateInputRef"
-            v-model="form.date"
-            type="date"
-            :max="todayValue"
-            :disabled="isSaving"
-            :aria-invalid="!!errors.date"
-            class="dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive h-9 w-full rounded-md border bg-transparent px-2.5 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-3 aria-invalid:ring-3 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-          >
-          <p v-if="errors.date" class="text-xs text-destructive">
-            {{ errors.date }}
-          </p>
+        <!-- 3. Fecha + Hora (la hora arranca en la actual y es editable) -->
+        <div class="grid grid-cols-[1fr_auto] gap-3">
+          <div class="flex min-w-0 flex-col gap-1.5">
+            <Label for="pay-fecha">Fecha</Label>
+            <input
+              id="pay-fecha"
+              ref="dateInputRef"
+              v-model="form.date"
+              type="date"
+              :max="todayValue"
+              :disabled="isSaving"
+              :aria-invalid="!!errors.date"
+              class="dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive h-9 w-full rounded-md border bg-transparent px-2.5 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-3 aria-invalid:ring-3 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+            >
+            <p v-if="errors.date" class="text-xs text-destructive">
+              {{ errors.date }}
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <Label for="pay-hora">Hora</Label>
+            <input
+              id="pay-hora"
+              v-model="form.time"
+              type="time"
+              :disabled="isSaving"
+              class="dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-32 rounded-md border bg-transparent px-2.5 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+            >
+          </div>
         </div>
 
         <!-- 4. Notas -->
